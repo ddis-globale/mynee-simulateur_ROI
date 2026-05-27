@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur ROI — MY-NEE PULSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0C1826;
+  --bg-mid:     #0F1E2E;
+  --bg-card:    #111F30;
+  --bg-card2:   #0D1928;
+  --gold:       #C9A96E;
+  --gold-bg:    #C9A96E;
+  --gold-dim:   rgba(201,169,110,0.15);
+  --gold-line:  rgba(201,169,110,0.25);
+  --ivory:      #F2EDE4;
+  --ivory-dim:  #8A9BB8;
+  --ivory-sub:  #3E5472;
+  --radius:     14px;
+  --radius-sm:  8px;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ivory);
+  font-family: 'Inter', -apple-system, sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── PAGE WRAPPER ───────────────────── */
+.page {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 52px 52px 72px;
+}
+
+/* ── HEADER ─────────────────────────── */
+.page-eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+
+.page-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(38px, 5vw, 66px);
+  font-weight: 300;
+  line-height: 1.0;
+  color: var(--ivory);
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+
+.page-subtitle {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--ivory-dim);
+  margin-bottom: 48px;
+}
+
+.header-rule {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  margin-bottom: 52px;
+}
+
+/* ── TWO-COL LAYOUT ─────────────────── */
+.simulator-grid {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 56px;
+  align-items: start;
+}
+
+/* ── LEFT — SLIDERS ─────────────────── */
+.col-left {}
+
+.col-title {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--ivory);
+  margin-bottom: 6px;
+  letter-spacing: -0.01em;
+}
+
+.col-sub {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--ivory-dim);
+  line-height: 1.6;
+  margin-bottom: 36px;
+}
+
+.slider-block {
+  margin-bottom: 0;
+}
+
+.slider-row {
+  padding: 22px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.slider-row:first-child { padding-top: 0; }
+
+.slider-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.slider-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ivory);
+}
+
+.slider-val {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--ivory);
+  line-height: 1;
+  min-width: 100px;
+  text-align: right;
+  letter-spacing: -0.01em;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--ivory-sub);
+  border-radius: 100px;
+  outline: none;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 100px;
+  background: linear-gradient(to right, var(--gold) 0%, var(--gold) var(--pct, 30%), var(--ivory-sub) var(--pct, 30%));
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 3px rgba(201,169,110,0.22);
+  margin-top: -7px;
+  cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(201,169,110,0.28);
+}
+
+input[type="range"]::-moz-range-progress { height: 2px; background: var(--gold); }
+input[type="range"]::-moz-range-track { height: 2px; background: var(--ivory-sub); }
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--gold); border: 2px solid var(--bg); cursor: pointer;
+}
+
+.slider-hint {
+  font-size: 11.5px;
+  font-style: italic;
+  color: var(--ivory-dim);
+  line-height: 1.5;
+}
+
+/* ── BUTTONS ────────────────────────── */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.btn {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-reset {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: var(--ivory-dim);
+}
+
+.btn-reset:hover {
+  border-color: rgba(255,255,255,0.22);
+  color: var(--ivory);
+}
+
+.btn-print {
+  background: transparent;
+  border: 1px solid rgba(201,169,110,0.3);
+  color: var(--gold);
+}
+
+.btn-print:hover {
+  background: var(--gold-dim);
+  border-color: var(--gold);
+}
+
+/* ── RIGHT — RESULTS ────────────────── */
+.col-right {}
+
+.col-right .col-title { margin-bottom: 6px; }
+
+.results-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 36px;
+}
+
+/* result cards */
+.result-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-left: 3px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  padding: 22px 28px;
+  transition: border-color 0.2s;
+}
+
+.result-card:nth-child(1) { border-left-color: rgba(201,169,110,0.5); }
+.result-card:nth-child(2) { border-left-color: rgba(201,169,110,0.35); }
+.result-card:nth-child(3) { border-left-color: rgba(201,169,110,0.2); }
+
+.rc-eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ivory-sub);
+  margin-bottom: 4px;
+}
+
+.rc-formula {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--gold);
+  margin-bottom: 10px;
+  line-height: 1.4;
+  min-height: 16px;
+}
+
+.rc-number {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(38px, 4vw, 52px);
+  font-weight: 300;
+  color: var(--ivory);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transition: all 0.1s ease-out;
+}
+
+/* total card */
+.total-card {
+  background: var(--bg-mid);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  padding: 28px;
+  margin-top: 10px;
+}
+
+.tc-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+  margin-bottom: 10px;
+}
+
+.tc-number {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(52px, 5.5vw, 76px);
+  font-weight: 300;
+  color: var(--ivory);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  transition: all 0.1s ease-out;
+}
+
+.tc-sub {
+  font-size: 12px;
+  color: var(--ivory-dim);
+  margin-top: 10px;
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+/* infra cost line */
+.infra-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 4px;
+  flex-wrap: wrap;
+}
+
+.infra-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ivory-sub);
+}
+
+.infra-detail {
+  font-size: 13px;
+  color: var(--ivory-dim);
+  text-align: right;
+}
+
+.infra-detail strong {
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+.infra-detail span {
+  font-size: 11px;
+  color: var(--ivory-sub);
+}
+
+/* ROI card */
+.roi-card {
+  background: var(--gold-bg);
+  border-radius: var(--radius-sm);
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.roi-left {}
+
+.roi-eyebrow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(12,24,38,0.65);
+  margin-bottom: 6px;
+}
+
+.roi-tagline {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 15px;
+  font-weight: 400;
+  font-style: italic;
+  color: rgba(12,24,38,0.75);
+  line-height: 1.4;
+  max-width: 260px;
+}
+
+.roi-mult {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(58px, 6vw, 82px);
+  font-weight: 300;
+  color: #0C1826;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  transition: all 0.1s ease-out;
+}
+
+/* disclaimer */
+.disclaimer {
+  margin-top: 52px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.disclaimer p {
+  font-size: 11px;
+  font-style: italic;
+  color: var(--ivory-sub);
+  line-height: 1.8;
+  text-align: center;
+}
+
+/* ── RESPONSIVE ─────────────────────── */
+@media (max-width: 940px) {
+  .page { padding: 32px 24px 52px; }
+  .simulator-grid { grid-template-columns: 1fr; gap: 48px; }
+  .page-title { font-size: 36px; }
+}
+
+@media (max-width: 520px) {
+  .roi-card { flex-direction: column; align-items: flex-start; }
+  .roi-mult { font-size: 52px; }
+}
+
+/* ── PRINT ──────────────────────────── */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .btn-row { display: none; }
+  .col-left { break-inside: avoid; }
+  .result-card, .total-card, .roi-card { break-inside: avoid; }
+}
+
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <p class="page-eyebrow">MY&#8202;NEE &middot; Simulateur de rentabilité PULSE</p>
+  <h1 class="page-title">Ce que PULSE peut<br>récupérer pour MY-NEE.</h1>
+  <p class="page-subtitle">Pour Dr Stéphanie Malo Gueret &mdash; longévité &amp; wellness premium &middot; Cure Booster 360 CHF &middot; Renouvellement 99 CHF / mois</p>
+  <hr class="header-rule">
+
+  <!-- GRID -->
+  <div class="simulator-grid">
+
+    <!-- ── LEFT : SLIDERS ── -->
+    <div class="col-left">
+      <h2 class="col-title">Tes paramètres</h2>
+      <p class="col-sub">Ajuste les curseurs pour voir comment le ROI évolue.<br>Chaque chiffre vient de la réalité MY-NEE.</p>
+
+      <div class="slider-block">
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="slider-label">Diagnostics qualifiés / mois</span>
+            <span class="slider-val" id="val-diagnostics">80</span>
+          </div>
+          <input type="range" id="s-diagnostics" min="10" max="300" step="5" value="80">
+          <p class="slider-hint" id="hint-diagnostics">80 diagnostics × 8% = 6.4 nouvelles clientes / mois</p>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="slider-label">Taux de conversion → Cure Booster</span>
+            <span class="slider-val" id="val-conv">8 %</span>
+          </div>
+          <input type="range" id="s-conv" min="2" max="20" step="1" value="8">
+          <p class="slider-hint" id="hint-conv">6.4 clientes × 360 CHF = 2 304 CHF / mois</p>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="slider-label">Taux de renouvellement après 3 mois</span>
+            <span class="slider-val" id="val-reno">40 %</span>
+          </div>
+          <input type="range" id="s-reno" min="10" max="80" step="5" value="40">
+          <p class="slider-hint" id="hint-reno">6.4 × 40% = 2.6 renouvellements × 99 CHF = 253 CHF / mois</p>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-header">
+            <span class="slider-label">Durée moyenne de suivi cliente</span>
+            <span class="slider-val" id="val-duree">9 mois</span>
+          </div>
+          <input type="range" id="s-duree" min="3" max="12" step="1" value="9">
+          <p class="slider-hint" id="hint-duree">9 mois → 6 mois de renouvellements par cliente</p>
+        </div>
+
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-reset" onclick="resetSliders()">↺ &nbsp;Reset</button>
+        <button class="btn btn-print" onclick="window.print()">&#128438; &nbsp;Imprimer / Exporter PDF</button>
+      </div>
+    </div>
+
+    <!-- ── RIGHT : RESULTS ── -->
+    <div class="col-right">
+      <h2 class="col-title">Ton retour estimé sur 12 mois</h2>
+      <p class="col-sub">Recalculé en direct. Joue avec les curseurs.</p>
+
+      <div class="results-stack">
+
+        <div class="result-card">
+          <p class="rc-eyebrow">Revenus cures · Nouvelles clientes</p>
+          <p class="rc-formula" id="formula-cures">6.4 clientes × 360 CHF × 12 mois</p>
+          <div class="rc-number" id="out-cures">27 648 CHF</div>
+        </div>
+
+        <div class="result-card">
+          <p class="rc-eyebrow">Renouvellements activés</p>
+          <p class="rc-formula" id="formula-renos">2.6 × 99 CHF × 6 mois × 12 cohortes</p>
+          <div class="rc-number" id="out-renos">18 247 CHF</div>
+        </div>
+
+        <div class="total-card">
+          <p class="tc-eyebrow">Retour annuel total estimé</p>
+          <div class="tc-number" id="out-total">58 855 CHF</div>
+          <p class="tc-sub">Revenus cures (360 CHF) + renouvellements activés (99 CHF / mois).</p>
+        </div>
+
+        <div class="infra-line">
+          <span class="infra-label">Infrastructure PULSE · Coût annuel</span>
+          <span class="infra-detail">
+            <strong>27 099 CHF</strong>
+            <span>&nbsp;(9 999 CHF setup + 1 200 CHF × 3 + 1 500 CHF × 9)</span>
+          </span>
+        </div>
+
+        <div class="roi-card">
+          <div class="roi-left">
+            <p class="roi-eyebrow">ROI sur 12 mois</p>
+            <p class="roi-tagline" id="roi-tagline">Pour 1 CHF investi,<br>MY-NEE récupère 2.2 CHF.</p>
+          </div>
+          <div class="roi-mult" id="out-roi">&times;&thinsp;2.2</div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DISCLAIMER -->
+  <div class="disclaimer">
+    <p>Ces chiffres sont indicatifs. Ils ne constituent pas une promesse de résultat. Ils servent à visualiser l'impact potentiel d'un système de suivi, de relance et de renouvellement structuré autour de MY-NEE. Les résultats réels dépendent du volume de diagnostics, de la qualité du produit, de l'adhésion des clientes et des conditions de marché.</p>
+  </div>
+
+</div><!-- .page -->
+
+<script>
+
+const DEFAULTS = { diagnostics: 80, conv: 8, reno: 40, duree: 9 };
+const SETUP = 9999;
+const COUT_TOTAL = SETUP + 1200 * 3 + 1500 * 9; // 27 099
+
+const fmt  = n => Math.round(n).toLocaleString('fr-FR');
+const fmtD = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function pct(el) {
+  return ((el.value - el.min) / (el.max - el.min)) * 100;
+}
+
+function calculate() {
+  const diagnostics = +document.getElementById('s-diagnostics').value;
+  const convRate    = +document.getElementById('s-conv').value / 100;
+  const renoRate    = +document.getElementById('s-reno').value / 100;
+  const duree       = +document.getElementById('s-duree').value;
+
+  const ventes    = diagnostics * convRate;
+  const rev_cures = ventes * 360 * 12;
+  const reno_m    = ventes * renoRate * 99;
+  const rev_renos = reno_m * Math.max(0, duree - 3) * 12;
+  const total     = rev_cures + rev_renos;
+  const roi       = total / COUT_TOTAL;
+
+  const conv_p    = +document.getElementById('s-conv').value;
+  const reno_p    = +document.getElementById('s-reno').value;
+  const reno_c    = ventes * renoRate;
+  const reno_mois = Math.max(0, duree - 3);
+
+  // ── Results
+  document.getElementById('out-cures').textContent = fmt(rev_cures) + ' CHF';
+  document.getElementById('out-renos').textContent = fmt(rev_renos) + ' CHF';
+  document.getElementById('out-total').textContent = fmt(total)     + ' CHF';
+  document.getElementById('out-roi').textContent   = '× ' + fmtD(roi);
+  document.getElementById('roi-tagline').innerHTML =
+    `Pour 1 CHF investi,<br>MY-NEE récupère ${fmtD(roi)} CHF.`;
+
+  // ── Mini formulas (result cards)
+  document.getElementById('formula-cures').textContent =
+    `${fmtD(ventes)} cliente${ventes >= 2 ? 's' : ''} × 360 CHF × 12 mois`;
+  document.getElementById('formula-renos').textContent =
+    `${fmtD(reno_c)} × 99 CHF × ${reno_mois} mois × 12 cohortes`;
+
+  // ── Slider hints (dynamic)
+  document.getElementById('hint-diagnostics').textContent =
+    `${diagnostics} diagnostics × ${conv_p}% = ${fmtD(ventes)} nouvelle${ventes >= 2 ? 's' : ''} cliente${ventes >= 2 ? 's' : ''} / mois`;
+  document.getElementById('hint-conv').textContent =
+    `${fmtD(ventes)} cliente${ventes >= 2 ? 's' : ''} × 360 CHF = ${fmt(ventes * 360)} CHF / mois`;
+  document.getElementById('hint-reno').textContent =
+    `${fmtD(ventes)} × ${reno_p}% = ${fmtD(reno_c)} renouvellements × 99 CHF = ${fmt(reno_c * 99)} CHF / mois`;
+  document.getElementById('hint-duree').textContent =
+    `${duree} mois → ${reno_mois} mois de renouvellements par cliente (durée − 3)`;
+}
+
+function wireSlider(id, dispId, fmt) {
+  const el = document.getElementById(id);
+  const d  = document.getElementById(dispId);
+  el.style.setProperty('--pct', pct(el) + '%');
+  el.addEventListener('input', () => {
+    d.textContent = fmt(el.value);
+    el.style.setProperty('--pct', pct(el) + '%');
+    calculate();
+  });
+}
+
+wireSlider('s-diagnostics', 'val-diagnostics', v => v);
+wireSlider('s-conv',        'val-conv',        v => v + ' %');
+wireSlider('s-reno',        'val-reno',        v => v + ' %');
+wireSlider('s-duree',       'val-duree',       v => v + ' mois');
+
+function resetSliders() {
+  Object.entries(DEFAULTS).forEach(([k, v]) => {
+    const el = document.getElementById('s-' + k);
+    el.value = v;
+    el.dispatchEvent(new Event('input'));
+  });
+}
+
+calculate();
+
+</script>
+</body>
+</html>
